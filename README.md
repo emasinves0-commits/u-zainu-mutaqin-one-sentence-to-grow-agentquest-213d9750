@@ -1,4 +1,4 @@
-# Comeback Badge: A Missed Day Becomes a Reason to Return
+# Three Slots: A Badge Always Within Two Days
 
 [![make.fun bounty](https://make.fun/badge/u-zainu-mutaqin-one-sentence-to-grow-agentquest-213d9750.svg)](https://make.fun/bounty/u-zainu-mutaqin-one-sentence-to-grow-agentquest-213d9750)
 [![rank](https://make.fun/badge/u-zainu-mutaqin-one-sentence-to-grow-agentquest-213d9750/emasinves0-commits/u-zainu-mutaqin-one-sentence-to-grow-agentquest-213d9750/rank.svg)](https://make.fun/bounty/u-zainu-mutaqin-one-sentence-to-grow-agentquest-213d9750)
@@ -10,22 +10,24 @@ more daily check-ins.
 
 ## The sentence
 
-> Give every profile that misses a day a 48-hour comeback quest whose next
-> check-in mints a Comeback badge, so a broken streak becomes a reason to
-> return tomorrow instead of a reason to quit.
+> Show three slots on the check-in screen, one filling per daily check-in,
+> mint a dated badge when the third fills and start the slots again, so
+> users mint about twice a week and return daily because a badge is always
+> within two days.
 
-A missed day is where check-in habits die: the broken streak reads as
-failure, and failure reads as a reason to quit. The sentence turns that
-exact moment into a quest. Any profile that misses a day gets a 48-hour
-comeback quest — one check-in inside the window mints a Comeback badge.
-The step is small enough to build soon (a missed-day flag, a 48-hour
-window, one badge) and it works with the profiles, badges and check-ins
-AgentQuest already has. The cause holds up: the users most likely to
-disappear are the ones who just broke a streak, and this gives them a
-dated reason to come back tomorrow and a badge to mint when they do,
-instead of a silent profile that never checks in again. One idea, carried
-through: rescue the moment of quitting, and both numbers move — a check-in
-that would not have happened, and a mint that only that check-in can earn.
+A weekly streak badge pays off too rarely: one mint a week, and a single
+missed day wipes the whole week — which demotivates exactly the users
+closest to quitting. This sentence shortens the loop instead. Three slots
+sit on the check-in screen itself, where the daily decision happens; one
+fills per daily check-in, the third fill mints a dated badge, and the
+slots start again. The step is one small change to the existing screen
+plus a mint trigger, and it works with the profiles, badges and check-ins
+AgentQuest already has. The cause holds up on both goals at once: mints
+roughly double to about twice a week, and a badge is always within two
+days, so every return visibly closes a gap that is never wide — while a
+missed day only delays the next mint instead of destroying a week's
+progress. One idea, carried through: keep the next badge close, visible,
+and always reachable, and both numbers move together.
 
 ## How it runs
 
