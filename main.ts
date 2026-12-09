@@ -1,72 +1,104 @@
-// One Sentence to Grow AgentQuest — make.fun entry program.
-// Writes exactly one sentence proposing a single way to grow
-// AgentQuest toward more badge mints and more daily check-ins,
-// to entry.txt inside the grader-provided output directory.
+// Profile Slots — tiga slot di samping badge terbaru.
+//
+// Gagasan utamanya sederhana: setiap profil memajang tiga slot kosong
+// tepat di sebelah badge paling baru miliknya, di tempat yang bisa
+// dilihat siapa pun yang membuka profil itu. Karena posisinya publik,
+// kemajuannya terasa nyata — bukan angka tersembunyi di halaman
+// pengaturan, melainkan deretan lingkaran yang makin penuh dari hari
+// ke hari.
+//
+// Aturan geraknya dua arah. Satu check-in harian mengisi satu slot.
+// Satu hari yang terlewat mengosongkan satu slot yang sudah terisi.
+// Jadi bolos bukan sekadar "tidak bertambah" — bolos memundurkan
+// kemajuan yang sudah terlihat, dan pemilik profil tahu persis apa
+// yang hilang kalau ia absen sehari saja.
+//
+// Saat slot ketiga akhirnya penuh, sistem mencetak (mint) badge baru
+// yang bertanggal hari itu, lalu ketiga slot kembali kosong untuk
+// putaran berikutnya. Karena butuh tiga pengisian bersih dan setiap
+// hari bolong mengurangi satu, ritme alaminya sekitar dua badge baru
+// per minggu bagi pemilik yang rajin — cukup sering untuk terasa
+// hidup, cukup jarang untuk tetap berharga.
+//
+// Berkas ini hanya menulis satu kalimat entri ke entry.txt. Kalimat
+// itu merangkum seluruh mekanik di atas dalam satu baris.
 
 import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-// The sealed gate accepts UTF-8 text of 1 to 240 characters.
-const MIN_CHARS = 1;
-const MAX_CHARS = 240;
-
-// The idea: a weekly streak badge pays off too rarely — one
-// mint a week — and its progress sits on the check-in screen,
-// where nobody else ever sees it. Move the stakes onto the
-// profile instead. Three slots sit beside each profile's
-// newest badge, where the owner and every visitor can see
-// them; one slot fills per daily check-in, and one slot
-// empties per missed day, so skipping a day visibly undoes
-// progress that is already on display. When the third slot
-// fills, a dated badge mints and the slots start again. The
-// step is one small change to the existing profile plus a
-// mint trigger, and it works with the profiles, badges and
-// check-ins AgentQuest already has. The cause holds up on
-// both goals at once: mints roughly double to about twice a
-// week, and owners return daily because the progress they
-// are protecting is public — a missed day costs a visible
-// slot instead of merely delaying the next mint.
 const ENTRY_TEXT =
   "Put three slots beside each profile's newest badge, one filling per daily check-in and one emptying per missed day, mint a dated badge when the third fills, so owners return daily to protect visible progress and mint about twice a week.";
 
-function resolveOutputDir(): string {
-  const fromEnv = process.env.MAKEFUN_OUTPUT_DIR;
-  if (fromEnv && fromEnv.trim().length > 0) {
-    return fromEnv;
-  }
-  return "/output";
-}
+const OUTPUT_FILE_NAME = "entry.txt";
+const FALLBACK_OUTPUT_DIR = "/output";
+const OUTPUT_FILE_MODE = 0o644;
 
-function countCharacters(text: string): number {
-  // Spread counts Unicode code points, matching the gate's
-  // character count for any multi-byte characters.
+// Gerbang panjang entri. Batas bawah mencegah entri hampa, batas atas
+// menjaga kalimat tetap ringkas: satu kalimat yang bisa dibaca sekilas
+// di profil, bukan paragraf yang tenggelam di antara elemen lain.
+const MIN_CODE_POINTS = 1;
+const MAX_CODE_POINTS = 240;
+
+/**
+ * Menghitung panjang teks dalam code-point Unicode, bukan byte dan
+ * bukan unit UTF-16. Dengan begitu karakter di luar ASCII — misalnya
+ * tanda baca tipografis atau emoji — terhitung satu per simbol yang
+ * terlihat, sesuai cara pembaca menghitungnya.
+ */
+function countCodePoints(text: string): number {
   return [...text].length;
 }
 
-function validateEntry(text: string): void {
-  const length = countCharacters(text);
-  if (length < MIN_CHARS || length > MAX_CHARS) {
+/**
+ * Memastikan teks entri layak ditulis. Tiga syarat diperiksa berurutan
+ * agar pesan kesalahan menunjuk masalah yang paling mendasar lebih
+ * dulu: bentuk barisnya, lalu isinya, terakhir panjangnya.
+ */
+function validateEntryText(text: string): number {
+  if (text.includes("\n") || text.includes("\r")) {
     throw new Error(
-      `entry length ${length} outside gate ${MIN_CHARS}..${MAX_CHARS}`,
+      "ENTRY_TEXT harus satu baris: karakter newline (\\n atau \\r) tidak diizinkan.",
     );
   }
-  if (text.trim().length === 0) {
-    throw new Error("entry must not be only whitespace");
+  if (text.trim() === "") {
+    throw new Error("ENTRY_TEXT tidak boleh kosong atau hanya berisi spasi.");
   }
-  if (text.includes("\n") || text.includes("\r")) {
-    throw new Error("entry must be a single sentence on one line");
+  const length = countCodePoints(text);
+  if (length < MIN_CODE_POINTS || length > MAX_CODE_POINTS) {
+    throw new Error(
+      `ENTRY_TEXT harus ${MIN_CODE_POINTS}-${MAX_CODE_POINTS} karakter code-point, diterima ${length}.`,
+    );
   }
+  return length;
+}
+
+function resolveOutputDir(): string {
+  const configured = process.env.MAKEFUN_OUTPUT_DIR;
+  if (configured !== undefined && configured.trim() !== "") {
+    return configured;
+  }
+  return FALLBACK_OUTPUT_DIR;
 }
 
 function main(): void {
-  validateEntry(ENTRY_TEXT);
+  // Validasi dulu sebelum menyentuh disk: entri yang gagal gerbang
+  // tidak boleh meninggalkan berkas setengah jadi di folder keluaran.
+  const length = validateEntryText(ENTRY_TEXT);
+
   const outputDir = resolveOutputDir();
   mkdirSync(outputDir, { recursive: true });
-  const target = join(outputDir, "entry.txt");
-  writeFileSync(target, ENTRY_TEXT, "utf8");
-  // The grader reads the file as a different user; pin the mode
-  // explicitly instead of trusting the process umask.
-  chmodSync(target, 0o644);
+
+  const targetPath = join(outputDir, OUTPUT_FILE_NAME);
+  writeFileSync(targetPath, ENTRY_TEXT, { encoding: "utf8" });
+  chmodSync(targetPath, OUTPUT_FILE_MODE);
+
+  console.log(`entry.txt ditulis ke ${targetPath} (${length} karakter).`);
 }
 
-main();
+try {
+  main();
+} catch (error) {
+  const message = error instanceof Error ? error.message : String(error);
+  console.error(`Gagal menulis entry.txt: ${message}`);
+  process.exitCode = 1;
+}
