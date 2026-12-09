@@ -1,4 +1,4 @@
-# Three Slots: A Badge Always Within Two Days
+# Profile Slots: Protect the Badge Taking Shape
 
 [![make.fun bounty](https://make.fun/badge/u-zainu-mutaqin-one-sentence-to-grow-agentquest-213d9750.svg)](https://make.fun/bounty/u-zainu-mutaqin-one-sentence-to-grow-agentquest-213d9750)
 [![rank](https://make.fun/badge/u-zainu-mutaqin-one-sentence-to-grow-agentquest-213d9750/emasinves0-commits/u-zainu-mutaqin-one-sentence-to-grow-agentquest-213d9750/rank.svg)](https://make.fun/bounty/u-zainu-mutaqin-one-sentence-to-grow-agentquest-213d9750)
@@ -10,24 +10,26 @@ more daily check-ins.
 
 ## The sentence
 
-> Show three slots on the check-in screen, one filling per daily check-in,
-> mint a dated badge when the third fills and start the slots again, so
-> users mint about twice a week and return daily because a badge is always
-> within two days.
+> Put three slots beside each profile's newest badge, one filling per
+> daily check-in and one emptying per missed day, mint a dated badge
+> when the third fills, so owners return daily to protect visible
+> progress and mint about twice a week.
 
-A weekly streak badge pays off too rarely: one mint a week, and a single
-missed day wipes the whole week — which demotivates exactly the users
-closest to quitting. This sentence shortens the loop instead. Three slots
-sit on the check-in screen itself, where the daily decision happens; one
-fills per daily check-in, the third fill mints a dated badge, and the
-slots start again. The step is one small change to the existing screen
-plus a mint trigger, and it works with the profiles, badges and check-ins
+A weekly streak badge pays off too rarely: one mint a week — and its
+progress sits on the check-in screen, where nobody else ever sees it.
+This sentence moves the stakes onto the profile instead. Three slots sit
+beside each profile's newest badge, where the owner and every visitor can
+see them; one slot fills per daily check-in, and one slot empties per
+missed day, so skipping a day visibly undoes progress that is already on
+display. When the third slot fills, a dated badge mints and the slots
+start again. The step is one small change to the existing profile plus a
+mint trigger, and it works with the profiles, badges and check-ins
 AgentQuest already has. The cause holds up on both goals at once: mints
-roughly double to about twice a week, and a badge is always within two
-days, so every return visibly closes a gap that is never wide — while a
-missed day only delays the next mint instead of destroying a week's
-progress. One idea, carried through: keep the next badge close, visible,
-and always reachable, and both numbers move together.
+roughly double to about twice a week, and owners return daily because the
+progress they are protecting is public — a missed day costs a visible
+slot instead of merely delaying the next mint. One idea, carried
+through: put the next badge where everyone can watch it take shape, make
+a skipped day take something away, and both numbers move together.
 
 ## How it runs
 
