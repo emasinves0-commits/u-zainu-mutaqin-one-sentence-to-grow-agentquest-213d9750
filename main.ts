@@ -1,74 +1,74 @@
-// One Sentence to Grow AgentQuest — make.fun entry program.
-// Writes exactly one sentence proposing a single way to grow
-// AgentQuest toward more badge mints and more daily check-ins,
-// to entry.txt inside the grader-provided output directory.
+// Today's Badge — a dated token that lives where the daily choice happens.
+//
+// The check-in screen is the one place a person already visits to decide
+// whether today counts. Putting today's dated badge right on that screen
+// makes the reward visible at the exact moment of decision, rather than
+// hiding it in a menu or announcing it after the fact. You see the date,
+// you see the badge that carries it, and the only question left is whether
+// you will claim it while it still belongs to today.
+//
+// Checking in today mints that badge onto the profile immediately. There
+// is no separate claim step and no progress bar to fill: the act of
+// showing up is the act of minting. Because every check-in produces
+// exactly one mint, the number of badges a profile holds rises together
+// with the number of check-ins by construction — the count can never
+// drift away from the behaviour it is meant to reward.
+//
+// At midnight the offer retires. Tomorrow brings a new date and a new
+// badge, and yesterday's badge can never be minted again. A skipped day
+// therefore leaves a permanent gap in the calendar, yet nothing already
+// earned is ever taken away: no progress is deleted, no collection is
+// reset. What is lost is only the missed date itself.
+//
+// Over time the profile becomes a calendar of presence — one dated badge
+// for every day its owner showed up, and a visible absence for every day
+// they did not. The collection tells the truth about consistency without
+// punishing a lapse beyond the single date that lapse cost.
 
 import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-// The sealed gate accepts UTF-8 text of 1 to 240 characters.
-const MIN_CHARS = 1;
-const MAX_CHARS = 240;
-
-// The idea: a badge that waits a week, or even three days, pays
-// off too rarely and lets a skipped day cost nothing visible.
-// Put today's dated badge on the check-in screen itself, where
-// the daily decision happens; mint it onto the profile at
-// today's check-in, and retire it at midnight. The step is one
-// small change to the existing screen plus a mint trigger and a
-// daily retirement, and it works with the profiles, badges and
-// check-ins AgentQuest already has. The cause holds up on both
-// goals at once: every daily check-in mints that day's badge, so
-// mints rise with check-ins by construction, profiles collect a
-// dated badge for every day they show up, and a skipped day
-// leaves a date no later return can mint — a concrete, visible
-// reason to come back tomorrow instead of a progress bar that
-// pays off only sometimes.
 const ENTRY_TEXT =
   "Put today's dated badge on the check-in screen, mint it onto the profile at today's check-in, and retire it at midnight, so profiles collect a dated badge for every day they show up and a skipped day leaves a date no return can mint.";
 
-function resolveOutputDir(): string {
-  const fromEnv = process.env.MAKEFUN_OUTPUT_DIR;
-  if (fromEnv && fromEnv.trim().length > 0) {
-    return fromEnv;
+function validateEntryText(text: string): void {
+  if (text.includes("\n") || text.includes("\r")) {
+    throw new Error("ENTRY_TEXT must be a single line without newline or carriage return characters.");
   }
-  const fallback = process.env.OUTPUT_DIR;
-  if (fallback && fallback.trim().length > 0) {
-    return fallback;
+  if (text.trim().length === 0) {
+    throw new Error("ENTRY_TEXT must not be empty or whitespace-only.");
+  }
+  const codePointCount = [...text].length;
+  if (codePointCount < 1 || codePointCount > 240) {
+    throw new Error(
+      `ENTRY_TEXT must be between 1 and 240 Unicode code points; got ${codePointCount}.`,
+    );
+  }
+}
+
+// The grader may hand us its output directory through either variable;
+// prefer the make.fun-specific one, then the generic one, then the
+// conventional fallback. Blank values count as unset so a stray empty
+// environment variable can never redirect the entry to the wrong place.
+function resolveOutputDir(): string {
+  const fromMakefun = process.env.MAKEFUN_OUTPUT_DIR;
+  if (fromMakefun !== undefined && fromMakefun.trim().length > 0) {
+    return fromMakefun;
+  }
+  const fromOutput = process.env.OUTPUT_DIR;
+  if (fromOutput !== undefined && fromOutput.trim().length > 0) {
+    return fromOutput;
   }
   return "/output";
 }
 
-function countCharacters(text: string): number {
-  // Spread counts Unicode code points, matching the gate's
-  // character count for any multi-byte characters.
-  return [...text].length;
-}
-
-function validateEntry(text: string): void {
-  const length = countCharacters(text);
-  if (length < MIN_CHARS || length > MAX_CHARS) {
-    throw new Error(
-      `entry length ${length} outside gate ${MIN_CHARS}..${MAX_CHARS}`,
-    );
-  }
-  if (text.trim().length === 0) {
-    throw new Error("entry must not be only whitespace");
-  }
-  if (text.includes("\n") || text.includes("\r")) {
-    throw new Error("entry must be a single sentence on one line");
-  }
-}
-
 function main(): void {
-  validateEntry(ENTRY_TEXT);
+  validateEntryText(ENTRY_TEXT);
   const outputDir = resolveOutputDir();
   mkdirSync(outputDir, { recursive: true });
-  const target = join(outputDir, "entry.txt");
-  writeFileSync(target, ENTRY_TEXT, "utf8");
-  // The grader reads the file as a different user; pin the mode
-  // explicitly instead of trusting the process umask.
-  chmodSync(target, 0o644);
+  const outputPath = join(outputDir, "entry.txt");
+  writeFileSync(outputPath, ENTRY_TEXT, "utf8");
+  chmodSync(outputPath, 0o644);
 }
 
 main();
